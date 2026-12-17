@@ -197,11 +197,18 @@ impl TransferTx {
         }
     }
 
-    /// Verify transfer transaction structure
+    /// Verify transfer transaction
     pub fn verify_structure(&self) -> bool {
         // Must have inputs and outputs
         if self.input_nullifiers.is_empty() || self.output_commitments.is_empty() {
             return false;
+        }
+
+        // Amount must be positive: check output notes have positive amount
+        for note in &self.output_notes {
+            if note.amount == 0 {
+                return false;
+            }
         }
 
         // Outputs and notes must match
@@ -278,6 +285,10 @@ impl WithdrawTx {
 
     /// Verify withdraw transaction
     pub fn verify(&self) -> bool {
+        // Amount must be greater than zero
+        if self.amount == 0 {
+            return false;
+        }
         // Amount must cover fee
         if self.amount < self.fee {
             return false;
